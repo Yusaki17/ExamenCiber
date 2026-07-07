@@ -1,0 +1,87 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # MS-INVENTARIO
+            - id: ms-inventario
+              uri: lb://ms-inventario
+              predicates:
+                - Path=/api/v1/inventario/**
+              filters:
+                - PreserveHostHeader
+                - RewritePath=/api/v1/inventario/v3/api-docs, /v3/api-docs
+
+            # MS-PRODUCTOS
+            - id: ms-productos
+              uri: lb://ms-productos
+              predicates:
+                - Path=/api/v1/productos/**
+              filters:
+                - PreserveHostHeader
+                - RewritePath=/api/v1/productos/v3/api-docs, /v3/api-docs
+
+            # MS-UBICACIONES
+            - id: ms-ubicaciones
+              uri: lb://ms-ubicaciones
+              predicates:
+                - Path=/api/v1/ubicaciones/**
+              filters:
+                - PreserveHostHeader
+                - RewritePath=/api/v1/ubicaciones/v3/api-docs, /v3/api-docs
+            - id: auth-microservice-public
+              uri: lb://auth-microservice
+              predicates:
+                - Path=/api/v1/auth/**  # ← Captura TODAS las rutas de /api/v1/auth/
+              filters:
+                - PreserveHostHeader
+              metadata:
+                secure: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud.gateway: TRACE
+    org.springframework.http.server.reactive: DEBUG
+    org.springframework.web.reactive: DEBUG
+    reactor.netty: DEBUG
+
+server:
+  port: 8222
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: INVENTARIO API
+        url: /api/v1/inventario/v3/api-docs
+      - name: PRODUCTOS API
+        url: /api/v1/productos/v3/api-docs
+      - name: UBICACIONES API
+        url: /api/v1/ubicaciones/v3/api-docs
+      - name: Auth Microservice
+        url: /api/v1/auth/v3/api-docs
+
+security:
+  filter:
+    exclude-paths:
+      - /api/v1/auth/login
+      - /api/v1/auth/register
+      - /api/v1/auth/refresh-token
+      - /v3/api-docs/**
+      - /swagger-ui/**
+      - /actuator/**
